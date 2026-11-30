@@ -358,7 +358,8 @@ export default function CreatePostBox({ topics, species }: { topics: ComposerTop
                     {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
                     {posted && <p className="mt-2 text-sm font-medium text-green-700">Posted. It&apos;s in the feed now.</p>}
 
-                    <div className="mt-2 flex items-center justify-between gap-2 border-t border-gray-100 pt-2">
+                    {/* Photo, community and Post sit together on the right (PALTU-197). */}
+                    <div className="mt-2 flex items-center justify-end gap-1 border-t border-gray-100 pt-2">
                         <div className="flex shrink-0 items-center">
                             <button
                                 type="button"
@@ -382,7 +383,6 @@ export default function CreatePostBox({ topics, species }: { topics: ComposerTop
                                 }}
                             />
                         </div>
-                        {/* Community sits right beside Post: they're the last two steps (PALTU-197). */}
                         <div className="flex min-w-0 items-center justify-end gap-2">
                             {text.length > MAX_CHARS - 200 && (
                                 <span className={`shrink-0 text-xs ${over ? "font-semibold text-red-600" : "text-gray-400"}`}>{MAX_CHARS - text.length}</span>

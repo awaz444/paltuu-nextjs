@@ -496,7 +496,7 @@ const Navbar = ({
           style={{ backgroundColor: navbarBackground[userRole] }}
         >
           {/* Two soft glows so the panel isn't one flat colour. */}
-          <div aria-hidden className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
+          <div aria-hidden className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-white/5 blur-3xl" />
           <div aria-hidden className="pointer-events-none absolute -bottom-28 -left-16 h-72 w-72 rounded-full bg-black/20 blur-3xl" />
 
           {/* Header: logo and close */}
@@ -508,7 +508,7 @@ const Navbar = ({
               type="button"
               aria-label="Close menu"
               onClick={closeMenu}
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-black/15 text-white transition-colors hover:bg-black/25"
             >
               <i className="bi bi-x-lg text-sm" />
             </button>
@@ -517,7 +517,7 @@ const Navbar = ({
           <div className="relative flex-1 overflow-y-auto px-4 pb-6 pt-3">
             {/* Account card. The nameplate slides the account links open and shut. */}
             {isAuthenticated ? (
-              <div className="rounded-2xl bg-white/10 ring-1 ring-white/15">
+              <div className="rounded-2xl bg-black/15">
                 <button
                   type="button"
                   onClick={() => setAccountOpen((o) => !o)}
@@ -530,7 +530,7 @@ const Navbar = ({
                     alt=""
                     width={44}
                     height={44}
-                    className="h-11 w-11 shrink-0 rounded-full object-cover ring-2 ring-white/40"
+                    className="h-11 w-11 shrink-0 rounded-full object-cover ring-2 ring-white/25"
                   />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[15px] font-semibold text-white">{displayName}</span>
@@ -547,10 +547,10 @@ const Navbar = ({
                   className={`grid transition-[grid-template-rows] duration-300 ease-out ${accountOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
                 >
                   <div className="overflow-hidden">
-                    <ul className="border-t border-white/10 p-1.5">
+                    <ul className="border-t border-black/10 p-1.5">
                       {dropdownItems.map((item, i) => {
                         const row =
-                          "flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left text-sm font-medium text-white transition-colors hover:bg-white/10";
+                          "flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left text-sm font-medium text-white transition-colors hover:bg-black/15";
                         const inner = (
                           <>
                             <i className={`bi ${item.icon} w-5 text-center text-base text-white/80`} />
@@ -560,7 +560,7 @@ const Navbar = ({
                         return (
                           <li
                             key={item.href}
-                            className={`transition duration-300 ease-out ${accountOpen ? "translate-y-0 opacity-100" : "-translate-y-2 opacity-0"} ${item.isAction ? "mt-1 border-t border-white/10 pt-1" : ""}`}
+                            className={`transition duration-300 ease-out ${accountOpen ? "translate-y-0 opacity-100" : "-translate-y-2 opacity-0"} ${item.isAction ? "mt-1 border-t border-black/10 pt-1" : ""}`}
                             style={{ transitionDelay: accountOpen ? `${60 + i * 35}ms` : "0ms" }}
                           >
                             {item.isAction ? (
@@ -587,9 +587,9 @@ const Navbar = ({
                 </div>
               </div>
             ) : isHydrating ? (
-              <div className="h-[68px] animate-pulse rounded-2xl bg-white/10" />
+              <div className="h-[68px] animate-pulse rounded-2xl bg-black/15" />
             ) : (
-              <div className="rounded-2xl bg-white/10 p-4 ring-1 ring-white/15">
+              <div className="rounded-2xl bg-black/15 p-4">
                 <p className="text-[15px] font-semibold text-white">Welcome to Paltuu</p>
                 <p className="mt-0.5 text-xs text-white/70">Log in to post, adopt and save pets.</p>
                 <Link
@@ -614,11 +614,10 @@ const Navbar = ({
                       href={`/${link.href}`}
                       onClick={closeMenu}
                       aria-current={active ? "page" : undefined}
-                      className={`flex items-center gap-3 rounded-xl px-2 py-2 text-[15px] font-medium text-white transition-colors ${active ? "bg-white/15" : "hover:bg-white/10"}`}
+                      className={`flex items-center gap-3 rounded-xl px-2 py-2 text-[15px] text-white transition-colors ${active ? "bg-black/20 font-semibold" : "font-medium hover:bg-black/10"}`}
                     >
                       <span
-                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-base ${active ? "bg-white" : "bg-white/10"}`}
-                        style={active ? { color: navbarBackground[userRole] } : undefined}
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-base ${active ? "bg-black/25" : "bg-black/15"}`}
                       >
                         <i className={`bi ${navIcon(link.href)}`} />
                       </span>
@@ -635,7 +634,7 @@ const Navbar = ({
           </div>
 
           {/* Footer: the app */}
-          <div className="relative border-t border-white/10 px-5 pb-6 pt-4">
+          <div className="relative border-t border-black/15 px-5 pb-6 pt-4">
             <p className="text-sm font-semibold text-white">Get the Paltuu app</p>
             <AppStoreBadges className="mt-2.5 !gap-2 [&_img]:!h-9" />
           </div>

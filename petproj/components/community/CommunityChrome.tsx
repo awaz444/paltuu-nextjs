@@ -79,38 +79,76 @@ type NavProps = {
     breeds?: BreedCommunity[];
 };
 
-/** Mobile: scrolling chips above the posts. */
+/** One forum in the mobile row: its drawing in a circle with the name underneath, like story bubbles (PALTU-195). */
+function ForumTile({ href, name, art, active, className = "" }: { href: string; name: string; art: React.ReactNode; active: boolean; className?: string }) {
+    return (
+        <Link href={href} aria-current={active ? "page" : undefined} className={`flex w-[76px] shrink-0 flex-col items-center gap-1 ${className}`}>
+            <span
+                className={`flex h-[52px] w-[52px] items-center justify-center rounded-full border-2 p-[2px] transition-colors ${
+                    active ? "border-primary" : "border-transparent"
+                }`}
+            >
+                <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-white text-xl shadow-sm ring-1 ring-gray-200">
+                    {art}
+                </span>
+            </span>
+            <span className={`w-full truncate text-center text-[11px] leading-tight ${active ? "font-semibold text-primary" : "text-gray-600"}`}>{name}</span>
+        </Link>
+    );
+}
+
+/** Mobile: a scrolling row of forum tiles above the posts. */
 function ForumChips({ activeSpecies, activeBreed, activeCity, activeTopic, outsideForums, breeds = [] }: NavProps) {
     const chip = (active: boolean) =>
-        `shrink-0 rounded-full border px-3 py-1.5 text-sm font-medium ${
-            active ? "border-primary bg-primary text-white" : "border-gray-200 bg-white text-gray-700"
+        `shrink-0 rounded-full px-3 py-1 text-xs font-medium ${
+            active ? "bg-primary text-white" : "bg-white text-gray-700 ring-1 ring-gray-200"
         }`;
     const speciesChips = COMMUNITY_SPECIES.map((s) => (
-        <Link key={s.slug} href={`/${s.slug}`} className={chip(s.slug === activeSpecies && !activeBreed)}>
-            {s.name}
-        </Link>
+        <ForumTile
+            key={s.slug}
+            href={`/${s.slug}`}
+            name={s.name}
+            art={<ForumIcon speciesSlug={s.slug} size={44} />}
+            active={s.slug === activeSpecies && !activeBreed}
+        />
     ));
     const cityChips = COMMUNITY_CITIES.map((c) => (
-        <Link key={c.slug} href={`/${c.slug}`} className={`${PK_ONLY} ${chip(c.slug === activeCity)}`}>
-            {c.name}
-        </Link>
+        <ForumTile
+            key={c.slug}
+            href={`/${c.slug}`}
+            name={c.name}
+            art={<ForumIcon speciesSlug={c.slug} size={44} />}
+            active={c.slug === activeCity}
+            className={PK_ONLY}
+        />
     ));
     const topicChips = COMMUNITY_TOPICS.map((t) => (
-        <Link key={t.slug} href={`/${t.slug}`} className={`${t.pkOnly ? PK_ONLY : ""} ${chip(t.slug === activeTopic)}`}>
-            {t.name}
-        </Link>
+        <ForumTile
+            key={t.slug}
+            href={`/${t.slug}`}
+            name={t.name}
+            art={<ForumIcon speciesSlug={t.slug} size={44} />}
+            active={t.slug === activeTopic}
+            className={t.pkOnly ? PK_ONLY : ""}
+        />
     ));
     return (
         <div className="min-w-0 space-y-2 lg:hidden">
-            <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
-                <Link href="/home" className={chip(!activeSpecies && !activeCity && !activeTopic && !outsideForums)}>Home</Link>
+            <div className="no-scrollbar -mx-4 flex overflow-x-auto px-2 [scrollbar-width:none]">
+                <ForumTile
+                    href="/home"
+                    name="Home"
+                    // eslint-disable-next-line @next/next/no-img-element
+                    art={<img src="/icons/features/home.jpg" alt="" aria-hidden width={44} height={44} className="h-full w-full rounded-full object-cover" />}
+                    active={!activeSpecies && !activeCity && !activeTopic && !outsideForums}
+                />
                 {topicChips}
                 {/* The row scrolls, so a city page leads with the cities to keep its own chip on screen. */}
                 {activeCity ? cityChips : speciesChips}
                 {activeCity ? speciesChips : cityChips}
             </div>
             {breeds.length > 0 && (
-                <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+                <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
                     {breeds.map((b) => (
                         <Link key={b.slug} href={`/${activeSpecies}/${b.slug}`} className={chip(b.slug === activeBreed)}>
                             {b.communityName}

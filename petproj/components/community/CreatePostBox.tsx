@@ -321,7 +321,7 @@ export default function CreatePostBox({ topics, species }: { topics: ComposerTop
                         placeholder="What's your pet up to?"
                         aria-label="Write a post"
                         rows={2}
-                        className="block min-h-[48px] w-full resize-none border-0 bg-transparent p-0 pt-2 text-lg text-gray-900 placeholder:text-gray-500 focus:outline-none focus:ring-0"
+                        className="block min-h-[48px] w-full resize-none border-0 bg-transparent p-0 pt-2.5 text-base text-gray-900 sm:pt-2 sm:text-lg placeholder:text-gray-500 focus:outline-none focus:ring-0"
                     />
                     {mentions.menu}
 

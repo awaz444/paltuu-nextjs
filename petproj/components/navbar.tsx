@@ -21,6 +21,7 @@ import "bootstrap-icons/font/bootstrap-icons.css";
 import { authUrl } from "@/lib/authRedirect";
 import { PK_ONLY } from "@/lib/site";
 import { VETS_AT_HOME } from "@/lib/homeContent";
+import AppStoreBadges from "@/components/home/AppStoreBadges";
 
 type NavLink = { name: string; href: string; pkOnly?: boolean; appOnly?: boolean };
 
@@ -46,6 +47,15 @@ interface OverrideDropdownItem {
 
 const HOME_SEGMENTS = ["home", "p", "cats", "dogs", "birds", "rabbits", "fish", "reptiles"];
 
+/** Icon beside each link in the mobile drawer, keyed by the link's path. */
+const NAV_ICONS: Record<string, string> = {
+  home: "bi-house-door",
+  "browse-pets": "bi-heart",
+  "pet-care": "bi-clipboard2-pulse",
+  open: "bi-hospital", // Vets at Home: /open?path=express-vet
+};
+const navIcon = (href: string) => NAV_ICONS[href.replace(/^\//, "").split(/[?/]/)[0]] ?? "bi-grid";
+
 const Navbar = ({
   linksOverride,
   dropdownOverride,
@@ -59,7 +69,7 @@ const Navbar = ({
 }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [mobileView, setMobileView] = useState("navlinks"); // 'navlinks' or 'dropdown'
+  const [accountOpen, setAccountOpen] = useState(false); // mobile drawer: account links slid open
   const [isCartModalOpen, setIsCartModalOpen] = useState(false);
   const [notifications, setNotifications] = useState<any[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -390,13 +400,20 @@ const Navbar = ({
     50
     }px`;
 
-  const handleNameplateClick = () => {
-    setMobileView("dropdown");
-  };
+  const closeMenu = () => setIsMenuOpen(false);
 
-  const handleBackClick = () => {
-    setMobileView("navlinks");
-  };
+  // While the drawer is open the page behind it doesn't scroll, and Escape closes it.
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setIsMenuOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [isMenuOpen]);
 
   const [loading, setLoading] = useState<"cart" | "checkout" | null>(null);
 
@@ -423,7 +440,12 @@ const Navbar = ({
         {/* Left: Hamburger */}
         <button
           className="hamburger"
-          onClick={() => setIsMenuOpen(!isMenuOpen)}
+          aria-label="Open menu"
+          aria-expanded={isMenuOpen}
+          onClick={() => {
+            setAccountOpen(false);
+            setIsMenuOpen(true);
+          }}
         >
           <div className="hamburger-line z-40" />
           <div className="hamburger-line z-40" />
@@ -455,167 +477,167 @@ const Navbar = ({
         <div className="w-8" />
       </div>
 
-      {/* Mobile Drawer + Backdrop */}
+      {/* Mobile drawer + backdrop (PALTU-195) */}
       <div
-        className={`fixed inset-0 z-[9998] lg:hidden transition-opacity duration-500 ease-in-out
-    ${isMenuOpen
-            ? "opacity-100 pointer-events-auto"
-            : "opacity-0 pointer-events-none"
-          }`}
+        className={`fixed inset-0 z-[9998] lg:hidden ${isMenuOpen ? "pointer-events-auto" : "pointer-events-none"}`}
       >
         {/* Backdrop */}
         <div
-          className="absolute inset-0 bg-black/50"
-          onClick={() => setIsMenuOpen(false)}
+          className={`absolute inset-0 bg-black/50 transition-opacity duration-300 ${isMenuOpen ? "opacity-100" : "opacity-0"}`}
+          onClick={closeMenu}
         />
 
         {/* Drawer */}
         <div
-          className={`absolute top-0 left-0 h-full w-3/4 z-[9999] transform transition-transform duration-500 ease-in-out
-      ${isMenuOpen ? "translate-x-0" : "-translate-x-full"}
-      rounded-tr-3xl rounded-br-3xl`}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu"
+          className={`absolute left-0 top-0 z-[9999] flex h-full w-[82%] max-w-sm flex-col overflow-hidden rounded-r-3xl shadow-2xl transition-transform duration-300 ease-out ${isMenuOpen ? "translate-x-0" : "-translate-x-full"}`}
           style={{ backgroundColor: navbarBackground[userRole] }}
         >
-          <div className="h-full flex flex-col items-center">
-            {/* Top Bar */}
-            <div className="flex justify-between items-center w-full px-5 py-6 mt-3 ml-2">
-              {/* Hamburger */}
+          {/* Two soft glows so the panel isn't one flat colour. */}
+          <div aria-hidden className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
+          <div aria-hidden className="pointer-events-none absolute -bottom-28 -left-16 h-72 w-72 rounded-full bg-black/20 blur-3xl" />
 
-              <button
-                className="lg:hidden flex flex-col justify-between w-6 h-5"
-                onClick={() => {
-                  setIsMenuOpen(false);
-                  setMobileView("navlinks");
-                }}
-              >
-                <span className="block h-[3px] w-full bg-white rounded"></span>
-                <span className="block h-[3px] w-full bg-white rounded"></span>
-                <span className="block h-[3px] w-full bg-white rounded"></span>
-              </button>
+          {/* Header: logo and close */}
+          <div className="relative flex items-center justify-between px-5 pb-2 pt-5">
+            <Link href={logoHref || "/"} onClick={closeMenu} className="block w-32">
+              <Image src="/paltu_logo.svg" alt="Paltuu" width={200} height={80} className="h-auto w-full" />
+            </Link>
+            <button
+              type="button"
+              aria-label="Close menu"
+              onClick={closeMenu}
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+            >
+              <i className="bi bi-x-lg text-sm" />
+            </button>
+          </div>
 
-              {/* Logo */}
-              <div className="logo">
-                <Link href="/">
+          <div className="relative flex-1 overflow-y-auto px-4 pb-6 pt-3">
+            {/* Account card. The nameplate slides the account links open and shut. */}
+            {isAuthenticated ? (
+              <div className="rounded-2xl bg-white/10 ring-1 ring-white/15">
+                <button
+                  type="button"
+                  onClick={() => setAccountOpen((o) => !o)}
+                  aria-expanded={accountOpen}
+                  aria-controls="mobile-account-menu"
+                  className="flex w-full items-center gap-3 px-3 py-3 text-left"
+                >
                   <Image
-                    src="/paltu_logo.svg"
-                    alt="Logo"
-                    width={230} // bigger logo
-                    height={90}
+                    src={profileImage}
+                    alt=""
+                    width={44}
+                    height={44}
+                    className="h-11 w-11 shrink-0 rounded-full object-cover ring-2 ring-white/40"
                   />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[15px] font-semibold text-white">{displayName}</span>
+                    <span className="block text-xs text-white/70">Your account</span>
+                  </span>
+                  <i
+                    className={`bi bi-chevron-down text-sm text-white/80 transition-transform duration-300 ${accountOpen ? "rotate-180" : ""}`}
+                  />
+                </button>
+
+                {/* 0fr -> 1fr animates the height to fit whatever the list holds. */}
+                <div
+                  id="mobile-account-menu"
+                  className={`grid transition-[grid-template-rows] duration-300 ease-out ${accountOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+                >
+                  <div className="overflow-hidden">
+                    <ul className="border-t border-white/10 p-1.5">
+                      {dropdownItems.map((item, i) => {
+                        const row =
+                          "flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left text-sm font-medium text-white transition-colors hover:bg-white/10";
+                        const inner = (
+                          <>
+                            <i className={`bi ${item.icon} w-5 text-center text-base text-white/80`} />
+                            {item.label}
+                          </>
+                        );
+                        return (
+                          <li
+                            key={item.href}
+                            className={`transition duration-300 ease-out ${accountOpen ? "translate-y-0 opacity-100" : "-translate-y-2 opacity-0"} ${item.isAction ? "mt-1 border-t border-white/10 pt-1" : ""}`}
+                            style={{ transitionDelay: accountOpen ? `${60 + i * 35}ms` : "0ms" }}
+                          >
+                            {item.isAction ? (
+                              <button
+                                type="button"
+                                className={row}
+                                onClick={() => {
+                                  closeMenu();
+                                  handleLogout();
+                                }}
+                              >
+                                {inner}
+                              </button>
+                            ) : (
+                              <Link href={item.href} onClick={closeMenu} className={row}>
+                                {inner}
+                              </Link>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            ) : isHydrating ? (
+              <div className="h-[68px] animate-pulse rounded-2xl bg-white/10" />
+            ) : (
+              <div className="rounded-2xl bg-white/10 p-4 ring-1 ring-white/15">
+                <p className="text-[15px] font-semibold text-white">Welcome to Paltuu</p>
+                <p className="mt-0.5 text-xs text-white/70">Log in to post, adopt and save pets.</p>
+                <Link
+                  href={authUrl(pathname)}
+                  onClick={closeMenu}
+                  className="mt-3 block rounded-full bg-white py-2 text-center text-sm font-bold"
+                  style={{ color: navbarBackground[userRole] }}
+                >
+                  Log in
                 </Link>
               </div>
+            )}
 
-              <div className="w-8" />
-            </div>
-
-            {/* Main Section */}
-            <div className="flex flex-col justify-center items-center w-full flex-1 px-4 gap-6">
-              {/* Nameplate */}
-              <div className="w-full">
-                {isAuthenticated ? (
-                  <button
-                    className="flex flex-row items-center justify-center gap-4 w-full px-4 py-3"
-                    onClick={() =>
-                      setMobileView(
-                        mobileView === "navlinks" ? "dropdown" : "navlinks"
-                      )
-                    }
-                  >
-                    <Image
-                      src={profileImage}
-                      alt="Profile"
-                      width={40}
-                      height={40}
-                      className="w-10 h-10 rounded-full object-cover border-2 border-white/30"
-                    />
-                    <p className="text-white font-medium">{displayName}</p>
-                    <svg
-                      width="12"
-                      height="12"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      className={`text-white transition-transform duration-300 ${mobileView === "dropdown" ? "rotate-180" : ""}`}
-                    >
-                      <path
-                        d="M6 9L12 15L18 9"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </button>
-                ) : isHydrating ? (
-                  <div className="w-full flex justify-center py-2">
-                    <div className="h-6 w-24 rounded bg-white/20 animate-pulse" />
-                  </div>
-                ) : (
-                  <Link href={authUrl(pathname)}>
-                    <button className="w-full text-center text-white font-medium py-2 text-xl">
-                      Login
-                    </button>
-                  </Link>
-                )}
-              </div>
-
-              {/* Navlinks */}
-              {mobileView === "navlinks" && (
-                <div className="space-y-6 text-center w-full">
-                  {links.map((link) => (
+            {/* Nav links */}
+            <p className="px-2 pb-2 pt-6 text-[11px] font-semibold uppercase tracking-wider text-white/50">Explore</p>
+            <ul className="space-y-1">
+              {links.map((link) => {
+                const active = isActiveLink(link.href);
+                return (
+                  <li key={link.href} className={link.pkOnly ? PK_ONLY : undefined}>
                     <Link
-                      key={link.href}
                       href={`/${link.href}`}
-                      className={link.pkOnly ? PK_ONLY : undefined}
-                      onClick={() => {
-                        setIsMenuOpen(false);
-                        setMobileView("navlinks");
-                      }}
+                      onClick={closeMenu}
+                      aria-current={active ? "page" : undefined}
+                      className={`flex items-center gap-3 rounded-xl px-2 py-2 text-[15px] font-medium text-white transition-colors ${active ? "bg-white/15" : "hover:bg-white/10"}`}
                     >
-                      <span className="py-3 block text-white text-lg flex items-center justify-center gap-3">
+                      <span
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-base ${active ? "bg-white" : "bg-white/10"}`}
+                        style={active ? { color: navbarBackground[userRole] } : undefined}
+                      >
+                        <i className={`bi ${navIcon(link.href)}`} />
+                      </span>
+                      <span className="flex-1">
                         {link.name}
                         {link.appOnly && <AppBadge />}
                       </span>
+                      <i className="bi bi-chevron-right text-xs text-white/40" />
                     </Link>
-                  ))}
-                </div>
-              )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
 
-              {/* Dropdown */}
-              {mobileView === "dropdown" && (
-                <div className="space-y-4 text-center w-full">
-                  {dropdownItems.map((item) =>
-                    item.isAction ? (
-                      <div
-                        key={item.href}
-                        className="py-3 text-white text-lg cursor-pointer flex items-center justify-center gap-3"
-                        onClick={() => {
-                          handleLogout();
-                          setIsMenuOpen(false);
-                          setMobileView("navlinks");
-                        }}
-                      >
-                        <i className={`bi ${item.icon} text-xl`} />
-                        {item.label}
-                      </div>
-                    ) : (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        onClick={() => {
-                          setIsMenuOpen(false);
-                          setMobileView("navlinks");
-                        }}
-                      >
-                        <div className="py-3 text-white text-lg cursor-pointer flex items-center justify-center gap-3">
-                          <i className={`bi ${item.icon} text-xl`} />
-                          {item.label}
-                        </div>
-                      </Link>
-                    )
-                  )}
-                </div>
-              )}
-            </div>
+          {/* Footer: the app */}
+          <div className="relative border-t border-white/10 px-5 pb-6 pt-4">
+            <p className="text-sm font-semibold text-white">Get the Paltuu app</p>
+            <AppStoreBadges className="mt-2.5 !gap-2 [&_img]:!h-9" />
           </div>
         </div>
       </div>

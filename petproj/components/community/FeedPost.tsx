@@ -16,6 +16,7 @@ import ForumIcon from "./ForumIcon";
 import { forumArtKey } from "./forumMeta";
 import Avatar from "./Avatar";
 import LinkifiedText from "./LinkifiedText";
+import ClampedText from "./ClampedText";
 import PostActions from "./PostActions";
 import PostVideo from "./PostVideo";
 import PostMediaCarousel from "./PostMediaCarousel";
@@ -104,9 +105,9 @@ export default function FeedPost({ post, showForum = true }: { post: CommunityPo
 
                     {titleFromText && <h3 className="mt-1 text-[15px] font-normal leading-snug text-gray-900 sm:mt-1.5 sm:text-base">{title}</h3>}
                     {(titleFromText ? body : post.content) && (
-                        <p className="mt-1 line-clamp-3 whitespace-pre-line break-words text-sm leading-relaxed text-gray-700">
+                        <ClampedText className="mt-1 whitespace-pre-line break-words text-sm leading-relaxed text-gray-700">
                             <LinkifiedText text={titleFromText ? body : post.content} linkClassName="relative z-10" mentions={post.mentions} />
-                        </p>
+                        </ClampedText>
                     )}
 
                     {/* The frame takes the media's own shape, 4:5 to 16:9, and the

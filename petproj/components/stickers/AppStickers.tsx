@@ -47,7 +47,7 @@ const HIDE_ON = [
 ];
 
 // Every sticker keeps the side and tilt it has on the landing page (founder,
-// 2026-11-11): the screaming cat, the duck and Gary the chameleon always on the
+// 2026-11-11): the screaming cat, the duck and Gary the gecko always on the
 // left; the pigeon, the frog dog and the strawberry always on the right.
 const LEFT = STICKERS.filter((s) => s.side === "left");
 const RIGHT = STICKERS.filter((s) => s.side === "right");

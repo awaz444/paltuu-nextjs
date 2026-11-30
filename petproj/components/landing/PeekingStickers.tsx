@@ -20,7 +20,7 @@ import StickerTaps from "./StickerTaps";
  */
 
 // Alternating right, left, right, left, right down the page: pigeon first,
-// strawberry fifth (founder, 2026-11-09), then Gary the chameleon last, on the
+// strawberry fifth (founder, 2026-11-09), then Gary the gecko last, on the
 // left (Aawaiz, 2026-11-30). Each sticker's side and tilt also hold everywhere
 // else on the site (components/stickers/AppStickers), so Gary always peeks from
 // the left. `size` scales the sticker's width: Gary's grid is 39 x 25 pixels,
@@ -32,7 +32,7 @@ export const STICKERS = [
     { src: "/landing/stickers/frog-dog.svg", w: 200, h: 250, size: 1, side: "right", top: "40%", rot: -8, delay: 1.8, say: "Ribbit?" },
     { src: "/landing/stickers/duck.svg", w: 240, h: 240, size: 1, side: "left", top: "56%", rot: 6, delay: 6.5, say: "Quack!" },
     { src: "/landing/stickers/strawberry.svg", w: 240, h: 240, size: 1, side: "right", top: "72%", rot: 10, delay: 3.1, say: "Hi!" },
-    { src: "/landing/stickers/gary.svg", w: 390, h: 250, size: 1.4, side: "left", top: "88%", rot: 5, delay: 8.4, say: "Can't see me!" },
+    { src: "/landing/stickers/gary.svg", w: 390, h: 250, size: 1.4, side: "left", top: "88%", rot: 5, delay: 8.4, say: "Hang on!" },
 ] as const;
 
 export default function PeekingStickers() {

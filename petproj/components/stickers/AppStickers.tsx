@@ -8,7 +8,7 @@ import { STICKERS } from "@/components/landing/PeekingStickers";
  * The landing page's pixel stickers (components/landing/PeekingStickers),
  * across the rest of the web app. Rendered once in the root layout.
  *
- * Unlike the landing page, where five stickers are spread down one long page,
+ * Unlike the landing page, where six stickers are spread down one long page,
  * here two stickers are fixed to the screen edges (one left, one right) and
  * travel with the scroll, so they work the same on a short form and on an
  * endless pet list. Which two and how high is random (each keeps its landing
@@ -47,8 +47,8 @@ const HIDE_ON = [
 ];
 
 // Every sticker keeps the side and tilt it has on the landing page (founder,
-// 2026-11-11): the screaming cat and the duck always on the left; the pigeon,
-// the frog dog and the strawberry always on the right.
+// 2026-11-11): the screaming cat, the duck and Gary the chameleon always on the
+// left; the pigeon, the frog dog and the strawberry always on the right.
 const LEFT = STICKERS.filter((s) => s.side === "left");
 const RIGHT = STICKERS.filter((s) => s.side === "right");
 
@@ -141,7 +141,7 @@ export default function AppStickers() {
                     className="peek-sticker"
                     data-side={s.side}
                     data-app-sticker={i}
-                    style={{ top: `${s.top}%`, "--rot": `${s.rot}deg`, "--delay": `${s.delay}s` } as CSSProperties}
+                    style={{ top: `${s.top}%`, "--rot": `${s.rot}deg`, "--delay": `${s.delay}s`, "--size": s.size } as CSSProperties}
                 >
                     <div className="peek-sticker-inner">
                         <span className="peek-sticker-bubble font-pixel">{s.say}</span>

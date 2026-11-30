@@ -18,6 +18,7 @@ import Avatar from "./Avatar";
 import LinkifiedText from "./LinkifiedText";
 import PostActions from "./PostActions";
 import PostVideo from "./PostVideo";
+import PostMediaCarousel from "./PostMediaCarousel";
 
 // Tallest a media frame gets. On phones the width runs out first; on wider
 // screens a tall frame narrows instead of growing past this (kept in step
@@ -47,7 +48,6 @@ function shortAge(iso: string): string {
  */
 export default function FeedPost({ post, showForum = true }: { post: CommunityPost; showForum?: boolean }) {
     const first = post.media[0];
-    const cover = first ? (first.type === "video" ? first.thumb : first.url) : null;
     const ratio = first ? feedFrameRatio(first.w, first.h) : null;
     const place = showForum ? primaryPlace(post) : null;
     const title = postTitle(post);
@@ -114,7 +114,7 @@ export default function FeedPost({ post, showForum = true }: { post: CommunityPo
                         the frame is drawn before the image loads. Not known yet:
                         the image sets its own height, clamped to the same range
                         against the frame's width (cqw). */}
-                    {first?.type === "video" ? (
+                    {first?.type === "video" && post.media.length === 1 ? (
                         // A real player, above the row's link so pressing
                         // play doesn't open the post (PALTU-188).
                         <div
@@ -125,34 +125,11 @@ export default function FeedPost({ post, showForum = true }: { post: CommunityPo
                                 media={first}
                                 className={ratio ? "absolute inset-0 h-full w-full object-cover" : "block h-auto max-h-[520px] w-full"}
                             />
-                            {post.media.length > 1 && (
-                                <span className="pointer-events-none absolute right-2 top-2 rounded-full bg-black/60 px-2 py-0.5 text-xs font-medium text-white">
-                                    1/{post.media.length}
-                                </span>
-                            )}
                         </div>
-                    ) : cover && (
-                        <div
-                            className={`relative mt-2.5 overflow-hidden rounded-xl border border-gray-200 bg-gray-100 ${ratio ? "" : "[container-type:inline-size]"}`}
-                            style={ratio ? { aspectRatio: String(ratio), maxWidth: Math.round(FRAME_MAX_H * ratio) } : undefined}
-                        >
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                                src={cover}
-                                alt={title}
-                                className={
-                                    ratio
-                                        ? "absolute inset-0 h-full w-full object-cover"
-                                        : "block h-auto max-h-[min(125cqw,520px)] min-h-[56.25cqw] w-full object-cover"
-                                }
-                                loading="lazy"
-                            />
-                            {post.media.length > 1 && (
-                                <span className="absolute right-2 top-2 rounded-full bg-black/60 px-2 py-0.5 text-xs font-medium text-white">
-                                    1/{post.media.length}
-                                </span>
-                            )}
-                        </div>
+                    ) : first && (
+                        // Photos slide sideways and open full screen, above the
+                        // row's link so tapping one doesn't open the post (PALTU-194).
+                        <PostMediaCarousel media={post.media} alt={title} variant="feed" />
                     )}
 
                     <div className="mt-2.5">

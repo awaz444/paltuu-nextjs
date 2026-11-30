@@ -32,6 +32,7 @@ import MobileActions from "@/components/community/MobileActions";
 import { PostThreadProvider } from "@/components/community/PostThreadContext";
 import PostComments from "@/components/community/PostComments";
 import PostVideo from "@/components/community/PostVideo";
+import PostMediaCarousel from "@/components/community/PostMediaCarousel";
 
 export const revalidate = 1800; // web replies refresh the post on demand; app replies wait this out (PALTU-186)
 export const dynamicParams = true;
@@ -157,30 +158,19 @@ export default async function PostPage({ params }: { params: { post: string } })
                                     <p className="mt-1 whitespace-pre-line break-words text-[15px] leading-relaxed text-gray-800"><LinkifiedText text={body} mentions={post.mentions} /></p>
                                 )}
 
-                                {post.media.length > 0 && (
-                                    <div className="mt-3 space-y-2">
-                                        {post.media.map((m, i) =>
-                                            m.type === "video" ? (
-                                                // Sized by the video itself (poster, then the clip), like
-                                                // the photos below, not a full-width black box (PALTU-159).
-                                                // HLS when ready, raw upload until then (PALTU-188).
-                                                <PostVideo
-                                                    key={m.url}
-                                                    media={m}
-                                                    className="block h-auto max-h-[75vh] w-auto max-w-full rounded-xl border border-gray-200 bg-black"
-                                                />
-                                            ) : (
-                                                // eslint-disable-next-line @next/next/no-img-element
-                                                <img
-                                                    key={m.url}
-                                                    src={m.url}
-                                                    alt={post.media.length > 1 ? `${title} (photo ${i + 1})` : title}
-                                                    className="block max-h-[75vh] w-auto max-w-full rounded-xl border border-gray-200 object-contain"
-                                                    loading={i === 0 ? "eager" : "lazy"}
-                                                />
-                                            )
-                                        )}
+                                {post.media.length === 1 && post.media[0].type === "video" ? (
+                                    // Sized by the video itself (poster, then the clip), not
+                                    // a full-width black box (PALTU-159). HLS when ready, raw
+                                    // upload until then (PALTU-188).
+                                    <div className="mt-3">
+                                        <PostVideo
+                                            media={post.media[0]}
+                                            className="block h-auto max-h-[75vh] w-auto max-w-full rounded-xl border border-gray-200 bg-black"
+                                        />
                                     </div>
+                                ) : post.media.length > 0 && (
+                                    // Photos slide sideways and open full screen (PALTU-194).
+                                    <PostMediaCarousel media={post.media} alt={title} variant="page" />
                                 )}
 
                                 <div className="mt-3">

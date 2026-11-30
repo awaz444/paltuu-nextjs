@@ -359,7 +359,7 @@ export default function CreatePostBox({ topics, species }: { topics: ComposerTop
                     {posted && <p className="mt-2 text-sm font-medium text-green-700">Posted. It&apos;s in the feed now.</p>}
 
                     <div className="mt-2 flex items-center justify-between gap-2 border-t border-gray-100 pt-2">
-                        <div className="flex min-w-0 items-center gap-1">
+                        <div className="flex shrink-0 items-center">
                             <button
                                 type="button"
                                 onClick={() => (signedOut ? goSignIn() : fileInput.current?.click())}
@@ -381,6 +381,12 @@ export default function CreatePostBox({ topics, species }: { topics: ComposerTop
                                     e.target.value = "";
                                 }}
                             />
+                        </div>
+                        {/* Community sits right beside Post: they're the last two steps (PALTU-197). */}
+                        <div className="flex min-w-0 items-center justify-end gap-2">
+                            {text.length > MAX_CHARS - 200 && (
+                                <span className={`shrink-0 text-xs ${over ? "font-semibold text-red-600" : "text-gray-400"}`}>{MAX_CHARS - text.length}</span>
+                            )}
                             {community ? (
                                 <span className="flex min-w-0 items-center gap-1 rounded-full border border-primary/40 bg-primary/5 py-1 pl-2 pr-1 text-sm font-semibold text-primary">
                                     <button type="button" onClick={() => setPickerOpen(true)} className="flex min-w-0 items-center gap-1.5">
@@ -411,16 +417,11 @@ export default function CreatePostBox({ topics, species }: { topics: ComposerTop
                                     <ChevronDown className="h-4 w-4 shrink-0" aria-hidden />
                                 </button>
                             )}
-                        </div>
-                        <div className="flex shrink-0 items-center gap-3">
-                            {text.length > MAX_CHARS - 200 && (
-                                <span className={`text-xs ${over ? "font-semibold text-red-600" : "text-gray-400"}`}>{MAX_CHARS - text.length}</span>
-                            )}
                             <button
                                 type="button"
                                 onClick={send}
                                 disabled={!signedOut && !canSend}
-                                className="rounded-full bg-primary px-5 py-1.5 text-sm font-bold text-white transition-opacity disabled:opacity-50"
+                                className="shrink-0 rounded-full bg-primary px-5 py-1.5 text-sm font-bold text-white transition-opacity disabled:opacity-50"
                             >
                                 {sending ? "Posting…" : "Post"}
                             </button>

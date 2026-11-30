@@ -21,7 +21,6 @@ import "bootstrap-icons/font/bootstrap-icons.css";
 import { authUrl } from "@/lib/authRedirect";
 import { PK_ONLY } from "@/lib/site";
 import { VETS_AT_HOME } from "@/lib/homeContent";
-import AppStoreBadges from "@/components/home/AppStoreBadges";
 
 type NavLink = { name: string; href: string; pkOnly?: boolean; appOnly?: boolean };
 
@@ -633,11 +632,6 @@ const Navbar = ({
             </ul>
           </div>
 
-          {/* Footer: the app */}
-          <div className="relative border-t border-black/15 px-5 pb-6 pt-4">
-            <p className="text-sm font-semibold text-white">Get the Paltuu app</p>
-            <AppStoreBadges className="mt-2.5 !gap-2 [&_img]:!h-9" />
-          </div>
         </div>
       </div>
 

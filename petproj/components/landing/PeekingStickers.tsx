@@ -20,14 +20,19 @@ import StickerTaps from "./StickerTaps";
  */
 
 // Alternating right, left, right, left, right down the page: pigeon first,
-// strawberry last (founder, 2026-11-09). Each sticker's side and tilt also
-// hold everywhere else on the site (components/stickers/AppStickers).
+// strawberry fifth (founder, 2026-11-09), then Gary the chameleon last, on the
+// left (Aawaiz, 2026-11-30). Each sticker's side and tilt also hold everywhere
+// else on the site (components/stickers/AppStickers), so Gary always peeks from
+// the left. `size` scales the sticker's width: Gary's grid is 39 x 25 pixels,
+// wider than the others (about 24), so he's drawn 1.4x wider for his pixels to
+// come out about the same size as theirs.
 export const STICKERS = [
-    { src: "/landing/stickers/pigeon-toast.svg", w: 240, h: 240, side: "right", top: "10%", rot: -12, delay: 0, say: "Coo!" },
-    { src: "/landing/stickers/screaming-cat.svg", w: 200, h: 240, side: "left", top: "28%", rot: 8, delay: 4.2, say: "AAAA!" },
-    { src: "/landing/stickers/frog-dog.svg", w: 200, h: 250, side: "right", top: "46%", rot: -8, delay: 1.8, say: "Ribbit?" },
-    { src: "/landing/stickers/duck.svg", w: 240, h: 240, side: "left", top: "64%", rot: 6, delay: 6.5, say: "Quack!" },
-    { src: "/landing/stickers/strawberry.svg", w: 240, h: 240, side: "right", top: "82%", rot: 10, delay: 3.1, say: "Hi!" },
+    { src: "/landing/stickers/pigeon-toast.svg", w: 240, h: 240, size: 1, side: "right", top: "8%", rot: -12, delay: 0, say: "Coo!" },
+    { src: "/landing/stickers/screaming-cat.svg", w: 200, h: 240, size: 1, side: "left", top: "24%", rot: 8, delay: 4.2, say: "AAAA!" },
+    { src: "/landing/stickers/frog-dog.svg", w: 200, h: 250, size: 1, side: "right", top: "40%", rot: -8, delay: 1.8, say: "Ribbit?" },
+    { src: "/landing/stickers/duck.svg", w: 240, h: 240, size: 1, side: "left", top: "56%", rot: 6, delay: 6.5, say: "Quack!" },
+    { src: "/landing/stickers/strawberry.svg", w: 240, h: 240, size: 1, side: "right", top: "72%", rot: 10, delay: 3.1, say: "Hi!" },
+    { src: "/landing/stickers/gary.svg", w: 390, h: 250, size: 1.4, side: "left", top: "88%", rot: 5, delay: 8.4, say: "Can't see me!" },
 ] as const;
 
 export default function PeekingStickers() {
@@ -39,7 +44,7 @@ export default function PeekingStickers() {
                     className="peek-sticker"
                     data-side={s.side}
                     data-sticker={i}
-                    style={{ top: s.top, "--rot": `${s.rot}deg`, "--delay": `${s.delay}s` } as CSSProperties}
+                    style={{ top: s.top, "--rot": `${s.rot}deg`, "--delay": `${s.delay}s`, "--size": s.size } as CSSProperties}
                 >
                     <div className="peek-sticker-inner">
                         <span className="peek-sticker-bubble font-pixel">{s.say}</span>

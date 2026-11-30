@@ -162,8 +162,13 @@ select:-webkit-autofill {
   --hide: 85%;
   --peek: 70%;
   --pop: 55%;
+  /* What the transforms use. For a wider sticker (--size above 1, Gary) the
+     tucked and peeking parts stay the same width in px as everyone else's, so
+     a peek stays inside the page gutter. Equal to --hide / --peek at size 1. */
+  --hide-x: calc(100% - (100% - var(--hide)) / var(--size, 1));
+  --peek-x: calc(100% - (100% - var(--peek)) / var(--size, 1));
   position: absolute;
-  width: 60px;
+  width: calc(60px * var(--size, 1)); /* --size: a wider sticker (Gary), PeekingStickers */
   cursor: pointer; /* lets iOS deliver taps to it */
   -webkit-tap-highlight-color: transparent;
   pointer-events: auto;
@@ -175,7 +180,7 @@ select:-webkit-autofill {
     --hide: 68%;
     --peek: 30%;
     --pop: 60%;
-    width: clamp(84px, calc((100vw - 1152px) / 2), 130px);
+    width: calc(clamp(84px, calc((100vw - 1152px) / 2), 130px) * var(--size, 1));
   }
 }
 .peek-sticker[data-side="left"] { left: 0; }
@@ -254,12 +259,12 @@ select:-webkit-autofill {
 
 /* Mostly hidden; a short peek about once a cycle. */
 @keyframes peek-left {
-  0%, 64%, 100% { transform: translateX(calc(-1 * var(--hide))); }
-  72%, 88% { transform: translateX(calc(-1 * var(--peek))); }
+  0%, 64%, 100% { transform: translateX(calc(-1 * var(--hide-x))); }
+  72%, 88% { transform: translateX(calc(-1 * var(--peek-x))); }
 }
 @keyframes peek-right {
-  0%, 64%, 100% { transform: translateX(var(--hide)); }
-  72%, 88% { transform: translateX(var(--peek)); }
+  0%, 64%, 100% { transform: translateX(var(--hide-x)); }
+  72%, 88% { transform: translateX(var(--peek-x)); }
 }
 @keyframes sticker-wiggle {
   0%, 100% { rotate: 0deg; }
@@ -283,14 +288,14 @@ select:-webkit-autofill {
   --hide: 85%;
   --peek: 66%;
   --pop: 55%;
-  width: 56px;
+  width: calc(56px * var(--size, 1));
 }
 @media (min-width: 1024px) {
   .app-stickers .peek-sticker {
     --hide: 84%;
     --peek: 64%;
     --pop: 58%;
-    width: 88px;
+    width: calc(88px * var(--size, 1));
   }
 }
 /* Phones and tablets: no peeking on a loop. AppStickers adds .is-peeking to
@@ -299,12 +304,12 @@ select:-webkit-autofill {
   .app-stickers .peek-sticker {
     --peek: 58%;
     animation: none;
-    transform: translateX(calc(-1 * var(--hide)));
+    transform: translateX(calc(-1 * var(--hide-x)));
     transition: transform 0.6s cubic-bezier(0.34, 1.4, 0.64, 1);
   }
-  .app-stickers .peek-sticker[data-side="right"] { transform: translateX(var(--hide)); }
-  .app-stickers .peek-sticker[data-side="left"].is-peeking { transform: translateX(calc(-1 * var(--peek))); }
-  .app-stickers .peek-sticker[data-side="right"].is-peeking { transform: translateX(var(--peek)); }
+  .app-stickers .peek-sticker[data-side="right"] { transform: translateX(var(--hide-x)); }
+  .app-stickers .peek-sticker[data-side="left"].is-peeking { transform: translateX(calc(-1 * var(--peek-x))); }
+  .app-stickers .peek-sticker[data-side="right"].is-peeking { transform: translateX(var(--peek-x)); }
 }
 .app-stickers .peek-sticker-hit { width: 16px; }
 /* Pages with the landing stickers keep only those. */
@@ -312,8 +317,8 @@ body:has([data-landing-stickers]) .app-stickers { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .peek-sticker { animation: none; }
-  .peek-sticker[data-side="left"] { transform: translateX(calc(-1 * var(--hide))); }
-  .peek-sticker[data-side="right"] { transform: translateX(var(--hide)); }
+  .peek-sticker[data-side="left"] { transform: translateX(calc(-1 * var(--hide-x))); }
+  .peek-sticker[data-side="right"] { transform: translateX(var(--hide-x)); }
   .peek-sticker:hover img,
   .peek-sticker.is-popped img { animation: none; }
 }

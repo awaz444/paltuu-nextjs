@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import GetAppModal from "./GetAppModal";
+import LikesModal from "./LikesModal";
 import ReplyModal, { type ReplyTarget } from "./ReplyModal";
 import { fetchLiked, rememberLiked } from "./likedPosts";
 import { usePostThread } from "./PostThreadContext";
@@ -16,7 +17,10 @@ const ICON = {
     share: "/icons/social/share-unselect.svg",
 };
 
-type Prompt = "signin-like" | "signin-reply" | "repost" | null;
+type Prompt = "signin-like" | "signin-reply" | "signin-likes" | "repost" | null;
+
+/** How long the paw has to be held to open the "Liked by" list. */
+const HOLD_MS = 450;
 
 function ActionButton({
     icon,
@@ -24,24 +28,94 @@ function ActionButton({
     value,
     active,
     onClick,
+    onLongPress,
+    title,
 }: {
     icon: string;
     label: string;
     value: number;
     active?: boolean;
     onClick: (e: React.MouseEvent) => void;
+    /** Press and hold (touch or mouse). The click that ends the hold is swallowed. */
+    onLongPress?: () => void;
+    title?: string;
 }) {
+    const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const start = useRef<{ x: number; y: number } | null>(null);
+    const held = useRef(false);
+
+    const cancel = () => {
+        if (timer.current) clearTimeout(timer.current);
+        timer.current = null;
+        start.current = null;
+    };
+    useEffect(() => cancel, []);
+
+    const hold = onLongPress
+        ? {
+              onPointerDown: (e: React.PointerEvent) => {
+                  if (e.button !== 0) return;
+                  held.current = false;
+                  start.current = { x: e.clientX, y: e.clientY };
+                  timer.current = setTimeout(() => {
+                      held.current = true;
+                      cancel();
+                      onLongPress();
+                  }, HOLD_MS);
+              },
+              // A finger that drags is scrolling the feed, not holding.
+              onPointerMove: (e: React.PointerEvent) => {
+                  const s = start.current;
+                  if (s && Math.hypot(e.clientX - s.x, e.clientY - s.y) > 10) cancel();
+              },
+              onPointerUp: cancel,
+              // Touch events stay on the button even once the list covers it. Cancelling the
+              // touchend stops the phone's follow-up mouse events and click, which would
+              // otherwise land on the list's backdrop and close it straight away.
+              onTouchEnd: (e: React.TouchEvent) => {
+                  if (!held.current) return;
+                  e.preventDefault();
+                  held.current = false;
+              },
+              // Enter/Space after a hold that never got its click must still work.
+              onKeyDown: () => {
+                  held.current = false;
+              },
+              onPointerLeave: cancel,
+              onPointerCancel: cancel,
+              // Phones open the long-press menu (or iOS's image callout) instead; right-click does the same on desktop.
+              onContextMenu: (e: React.MouseEvent) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  if (held.current) return;
+                  held.current = true;
+                  cancel();
+                  onLongPress();
+              },
+          }
+        : {};
+
     return (
         <button
             type="button"
-            onClick={onClick}
+            onClick={(e) => {
+                if (held.current) {
+                    held.current = false;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    return;
+                }
+                onClick(e);
+            }}
+            {...hold}
             aria-label={label}
             aria-pressed={active}
+            title={title}
             // z-10 lifts the button above the card's full-size link overlay in the feed.
-            className={`relative z-10 -mx-1.5 inline-flex items-center gap-1.5 rounded-full px-1.5 py-1 hover:bg-gray-100 ${active ? "text-primary" : ""}`}
+            className={`relative z-10 -mx-1.5 inline-flex items-center gap-1.5 rounded-full px-1.5 py-1 hover:bg-gray-100 ${active ? "text-primary" : ""} ${onLongPress ? "select-none [-webkit-touch-callout:none]" : ""}`}
         >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={icon} alt="" width={20} height={20} className="h-5 w-5" />
+            <img src={icon} alt="" width={20} height={20} draggable={false} className="h-5 w-5" />
             <span aria-hidden>{value}</span>
         </button>
     );
@@ -81,6 +155,7 @@ export default function PostActions({
     const [replying, setReplying] = useState(false);
     const [prompt, setPrompt] = useState<Prompt>(null);
     const [copied, setCopied] = useState(false);
+    const [showLikes, setShowLikes] = useState(false);
 
     // The page is cached for everyone; the viewer's own like is filled in here.
     useEffect(() => {
@@ -130,6 +205,11 @@ export default function PostActions({
         }
     };
 
+    const openLikes = () => {
+        if (!isAuthenticated) return setPrompt("signin-likes");
+        setShowLikes(true);
+    };
+
     const openReply = (e: React.MouseEvent) => {
         stop(e);
         if (!isAuthenticated) return setPrompt("signin-reply");
@@ -161,7 +241,15 @@ export default function PostActions({
     return (
         // Counts take the icons' grey (#BABABA, from the -unselect SVGs) so number and icon read as one.
         <div className="flex items-center gap-5 text-sm font-medium text-[#BABABA]">
-            <ActionButton icon={liked ? ICON.liked : ICON.like} label={liked ? "Unlike" : "Like"} value={likeCount} active={liked} onClick={toggleLike} />
+            <ActionButton
+                icon={liked ? ICON.liked : ICON.like}
+                label={liked ? "Unlike" : "Like"}
+                value={likeCount}
+                active={liked}
+                onClick={toggleLike}
+                onLongPress={likeCount > 0 ? openLikes : undefined}
+                title={likeCount > 0 ? "Press and hold to see who liked this" : undefined}
+            />
             <ActionButton icon={ICON.comment} label="Reply" value={commentCount} onClick={openReply} />
             <ActionButton icon={ICON.repost} label="Repost" value={reposts} onClick={(e) => { stop(e); setPrompt("repost"); }} />
             <button
@@ -185,6 +273,7 @@ export default function PostActions({
                         onPosted={() => setLocalCommentCount((c) => c + 1)}
                     />
                 )}
+                <LikesModal open={showLikes} onClose={() => setShowLikes(false)} postId={postId} />
                 <GetAppModal
                     open={prompt === "repost"}
                     onClose={() => setPrompt(null)}
@@ -192,9 +281,15 @@ export default function PostActions({
                     body="Reposting is only in the app for now. Get it to share this post with your followers."
                 />
                 <GetAppModal
-                    open={prompt === "signin-like" || prompt === "signin-reply"}
+                    open={prompt === "signin-like" || prompt === "signin-reply" || prompt === "signin-likes"}
                     onClose={() => setPrompt(null)}
-                    title={prompt === "signin-reply" ? "Log in to reply" : "Log in to like this post"}
+                    title={
+                        prompt === "signin-reply"
+                            ? "Log in to reply"
+                            : prompt === "signin-likes"
+                              ? "Log in to see who liked this"
+                              : "Log in to like this post"
+                    }
                     body="Use your Paltuu account, the same one as in the app. New here? Signing up is free."
                     signInHref={signInHref}
                 />
